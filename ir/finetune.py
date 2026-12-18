@@ -611,7 +611,7 @@ def train_and_score_dev(
                     )
                     model.save(str(save_dir), create_model_card=False)
                 finally:
-                    # Free the card before the lock is released so the next agent can use it.
+                    # Free the card before releasing the lock, so the next job can use the GPU.
                     free_cuda(model)
                     del model
                     gc.collect()
@@ -886,7 +886,7 @@ def publish_model(spec: ModelSpec, data: dict, results: dict, model_dir: Path, t
 
     published_base = base_already_published(spec)
     if published_base and not final.get("base_test"):
-        # Another agent already saved this base model. Score that file; do not write a second copy.
+        # A previous run already saved this base model. Score that file; do not write a second copy.
         print(f"{spec.key} base run already published as {published_base}, not writing {spec.run_base}")
         final["base_run_name"] = published_base
         final["base_test"] = score_once(load_run(published_base), test_qrels)

@@ -525,7 +525,7 @@ def generate_split(split: str, limit: int = 0) -> dict:
 
 
 def discover_other_embedder() -> str:
-    """Best non-MiniLM dense model recorded by another agent, else BGE."""
+    """Best non-MiniLM dense model recorded by another run, else BGE."""
     if not CACHE.exists():
         return BGE
     found: list[tuple[float, str]] = []
