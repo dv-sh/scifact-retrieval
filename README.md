@@ -8,13 +8,13 @@ The number to defend is 0.7685 on the untouched test split. The dev score, 0.817
 
 Run commands from the repository root in PowerShell. Install dependencies with `pip install -r requirements.txt`. The first call to `ir.data` downloads Hugging Face datasets `BeIR/scifact` (corpus and queries) and `BeIR/scifact-qrels`.
 
-Postgres with pgvector is `todo_api/docker-compose.yml` (image `pgvector/pgvector:pg16`, user/password/database `todo`, port 5432). From that directory, Compose names the container `todo_api-db-1`:
+Start Postgres with pgvector from the repository root (image `pgvector/pgvector:pg16`, user/password/database `todo`, port 5432):
 
 ```powershell
-Set-Location todo_api
 docker compose up -d db
-Set-Location ..
 ```
+
+The LLM steps (`ir/llm_rerank.py`, `ir/llm_judge.py`) read `OPENAI_API_KEY` from `.env`. Copy `.env.example` to `.env` and fill it in. Nothing else needs a key.
 
 The connection string is hardcoded in `ir/load.py`:
 
@@ -201,11 +201,7 @@ The full list is in `ir/results/ceilings.md`. Oracle and Recall@100 nearly match
 
 On the fit split, the union of the fused systems' top 100 covers labeled abstracts at rate 0.9898. The selected min-max list's own fit Recall@100 is 0.9806. Pooling finds almost all of the labels; the test gap that remains inside `fused_sel` is order, not coverage.
 
-### Why 0.928 is above published results
-
-0.928 was studied in `ir/results/ceiling_0928.md` as a target above BGE-large (0.7461 × 1.25 = 0.9326; 0.7416 × 1.25 = 0.9270; the note keeps the stated 0.928). It is mathematically inside the oracle ceiling: BGE-large's own top-100 oracle is 0.9487, BGE-base's is 0.9667, and `fused_sel`'s is 0.9700. Existing as a reorder of a saved list is a statement about the metric and the files. It is not a system that was run.
-
-Getting there from BGE-large means gaining 0.1819 of the 0.2026 points between 0.7461 and its oracle (89.8% of that headroom). The target's loss budget is 300 − 278.4 = 21.6 nDCG points. BGE-large loses 76.1779 points across 121 imperfect claims: 36 claims at 0 (loss 36) and 85 partial claims (loss 40.1779). Each group alone exceeds 21.6. Clearing the worst losses first, at least 65 of those 121 claims have to become perfect if the others stay as they are.
+### Published results
 
 Published SciFact nDCG@10, read from the linked pages on 17 December 2026 and not recomputed here:
 
@@ -222,15 +218,13 @@ Published SciFact nDCG@10, read from the linked pages on 17 December 2026 and no
 | MiniCPM-Embedding | 0.8660 | Same page, zero-shot cell NA |
 | SANAD-Qmine, highest number printed on that page | 0.8728 | Zero-shot cell is a warning flag, not True |
 
-0.8591 is the top confirmed zero-shot score on the page that was opened. 0.8728 is the largest number on the page, and it is not a confirmed zero-shot mark. Both are below 0.928. RankGPT GPT-4 at 0.7495 is below `fused_sel`'s measured 0.7685. monoT5-3B at 0.7773 is above it. Both published rerankers are far below 0.928. Local tuned BM25 at 0.6935 and the BEIR paper's 0.665 are different systems (k1, b, and a separate title field in Anserini); both numbers stand, and neither is required to match the other.
-
-Nothing verified in those sources has scored 0.928 on this task. The MTEB page also does not say that an unpublished system is incapable of it. The fair claim is the measured 0.7685, the paired tests, and this published range.
+RankGPT GPT-4 at 0.7495 is below `fused_sel`'s measured 0.7685. monoT5-3B at 0.7773 is above it. Current zero-shot embedding models on the MTEB page reach 0.80 to 0.86. Local tuned BM25 at 0.6935 and the BEIR paper's 0.665 are different systems (k1, b, and a separate title field in Anserini); both numbers stand, and neither is required to match the other.
 
 ### Label incompleteness
 
 SciFact rewrote citation sentences into claims and judged the cited abstracts. Wadden et al. report evidence in 63% of cited abstracts, and Cohen's κ = 0.75 on 232 doubly annotated pairs. Abstracts that were not cited for that claim were not judged. BEIR, and `ir/metrics.py`, score an unjudged abstract as grade 0. A retriever that surfaces a real evidence abstract nobody labeled is charged as a mistake. The corpus has 5,183 abstracts and 339 test positives, 0.065 labeled pairs per abstract.
 
-On BGE-large, 304 unlabelled abstracts sit above the first labeled hit across 121 imperfect claims (at most 3 per claim). A stratified sample of 40 claims is in `ir/results/label_audit_sample.md`. No judge was run: the Anthropic probe returned HTTP 400, credit balance too low, and no OpenAI judge call was made in that audit. Judgments requested: 0. There is no label-corrected nDCG. The holes left open, on purpose, are how often those unlabelled abstracts actually support or refute the claim, and how many claims are unwinnable because the labeled abstract itself fails SciFact's definition.
+On BGE-large, 304 unlabelled abstracts sit above the first labeled hit across 121 imperfect claims (at most 3 per claim). The label-corrected estimate below has an LLM judge unlabelled results (`ir/llm_judge.py`). How many claims are unwinnable because the labeled abstract itself fails SciFact's definition is not measured.
 
 ## LLM reranking (OpenAI)
 
@@ -253,11 +247,11 @@ SciFact qrels are incomplete. The same LLM judged 4,236 unlabelled top-10 test d
 | `fused_sel` | 0.7685 | 0.7966 |
 | `llm_rerank_luna_k30_grade` | 0.7700 | 0.8357 |
 
-These are estimates only: the judge misses about half of true positives, and a judge from the same model family favours its own reranker. Even so, no run comes near 0.928 under corrected labels, which supports the ceiling argument above: the gap to 0.928 is not just label noise.
+These are estimates only: the judge misses about half of true positives, and a judge from the same model family favours its own reranker. Even under corrected labels the best estimate is 0.8357, so label noise explains only part of the gap to a perfect score.
 
-## Interview walkthrough
+## How it works
 
-Say these in your own words. The numbers are the ones in the tables above.
+Short explanations of each technique, using the numbers from the tables above.
 
 ### nDCG@10
 
@@ -334,7 +328,7 @@ Min-max fusion uses the scores. Inside one claim and one system, scores are mapp
 
 Hard negatives are mined before training, from the frozen model. For each train claim take the top 30, drop labeled positives, and skip the next 3 non-positives. Those very top misses are often relevant abstracts SciFact never labeled; training against them teaches the wrong lesson. The 4th non-positive in the top 30 is the hard negative, shared by every labeled positive of that claim.
 
-Hyperparameters were chosen on a 15% dev holdout (seed 42). The winner was 3 epochs at learning rate 5e-5, dev nDCG@10 0.7791. The model was retrained on all 919 train positives and the test split was scored once: 0.7397. If asked for the train-split score, say 0.8626 and immediately say that the model trained on those claims, so it is not comparable to the zero-shot numbers.
+Hyperparameters were chosen on a 15% dev holdout (seed 42). The winner was 3 epochs at learning rate 5e-5, dev nDCG@10 0.7791. The model was retrained on all 919 train positives and the test split was scored once: 0.7397. The train-split score is 0.8626, but the model trained on those claims, so it is not comparable to the zero-shot numbers.
 
 ### HyDE
 
@@ -344,7 +338,7 @@ HyDE (hypothetical document embeddings) tries to fix the claim-versus-abstract m
 
 Every weight, k1, b, alpha, prompt, and learning rate is a chance to fit noise. If the choice that looks best on the 300 test claims is the one you report, the test score is biased upward. You have used the test set as a training set of 300 rows.
 
-The protocol here picks fusion weights on 688 fit claims, checks the frozen recipe on 121 dev claims, and scores the test set once. The log line is "test eval 1". Dev at 0.8174 and test at 0.7685 differ by 0.0489. That gap is the reason dev is not the number on a CV. The same pattern shows up for fine-tuning: dev 0.7791, test 0.7397.
+The protocol here picks fusion weights on 688 fit claims, checks the frozen recipe on 121 dev claims, and scores the test set once. The log line is "test eval 1". Dev at 0.8174 and test at 0.7685 differ by 0.0489. That gap is why dev is not the reported number. The same pattern shows up for fine-tuning: dev 0.7791, test 0.7397.
 
 A second test look at a new idea, after seeing 0.7685, would be another selection event. The aborted cross-encoder train is recorded so the count of new test runs stays at one.
 
@@ -356,12 +350,10 @@ p = 0.0012 against BGE-base means a gap of +0.0268 was in the extreme tail of th
 
 p < 0.0001 against MiniLM, with interval about [+0.09, +0.15], is a much larger and more consistent gap (104 wins, 25 losses).
 
-These tests are one pair at a time. Quoting three p-values does not include a Bonferroni adjustment. Say that if asked. The intervals are the better one-line summary of "how big is the gain".
+These tests are one pair at a time. The three p-values are not Bonferroni-adjusted. The intervals are the better one-line summary of "how big is the gain".
 
 ### Oracle ceiling
 
 The oracle asks a narrower question than "what is the best possible retriever?". It asks "if a reranker were perfect on the documents I already retrieved, what nDCG@10 would I get?". Move labeled abstracts in the top 100 to the front and rescore. For `fused_sel` the answer is 0.9700. Anything that only reorders that list, including a future LLM reranker, is capped at 0.9700 on these labels.
 
-Two gaps follow. 0.9700 − 0.7685 = 0.2015 is ranking error inside the pool: the right abstracts are retrieved and not placed at the top. 1 − 0.9700 = 0.0300 is a first-stage miss, plus the metric's decision to give unjudged abstracts grade 0. Label incompleteness means part of what looks like a miss may be an unlabeled true abstract, and part of what looks like a success may depend on a thin citation label. The audit that would measure that was not run.
-
-Use the oracle against oversized targets. 0.928 is below 0.9700, so a reorder of this pool can score 0.928 on the original labels. It is above the published numbers that were read (confirmed zero-shot top 0.8591, highest printed MTEB cell 0.8728 with a warning flag, monoT5-3B 0.7773, RankGPT GPT-4 0.7495). "Inside the oracle" and "above published systems" are both true, and they are different statements.
+Two gaps follow. 0.9700 − 0.7685 = 0.2015 is ranking error inside the pool: the right abstracts are retrieved and not placed at the top. 1 − 0.9700 = 0.0300 is a first-stage miss, plus the metric's decision to give unjudged abstracts grade 0. Label incompleteness means part of what looks like a miss may be an unlabeled true abstract, and part of what looks like a success may depend on a thin citation label. The label-corrected estimate above measures part of that.

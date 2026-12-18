@@ -1,0 +1,23 @@
+{
+  "total_usd": 1.1180169999999958,
+  "limit_usd": 48.0,
+  "calls": 16908,
+  "by_model": {
+    "gpt-6.1-terra": {
+      "usd": 0.000365,
+      "calls": 1,
+      "input_tokens": 275,
+      "cached_tokens": 0,
+      "output_tokens": 18
+    },
+    "gpt-6-luna": {
+      "usd": 1.1176519999999963,
+      "calls": 16907,
+      "input_tokens": 9638775,
+      "cached_tokens": 0,
+      "output_tokens": 307549
+    }
+  },
+  "price_source": "https://developers.openai.com/api/docs/pricing (2026-12-17)",
+  "formula": "(input_tokens - cached_tokens) * input + cached_tokens * cached + output_tokens * output, rates per token"
+}

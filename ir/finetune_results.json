@@ -951,7 +951,7 @@
         },
         "sweep_train_seconds": 149.2134442999959,
         "trained_on": "train_minus_dev",
-        "checkpoint": "C:\\Users\\devsh\\curiosity_exploration\\ir\\models\\_candidates\\minilm\\e3_lr5e-05"
+        "checkpoint": "ir/models/_candidates/minilm/e3_lr5e-05"
       },
       "final_train": {
         "trained_on": "full_train",
@@ -964,7 +964,7 @@
         "pairs": 919,
         "loss_first": 0.9781757593154907,
         "loss_last": 0.3352720499038696,
-        "checkpoint": "C:\\Users\\devsh\\curiosity_exploration\\ir\\models\\ft_minilm"
+        "checkpoint": "ir/models/ft_minilm"
       },
       "final": {
         "base_run_name": "dense_minilm",
@@ -985,7 +985,7 @@
         },
         "trained_on": "full_train",
         "runs_saved": true,
-        "checkpoint": "C:\\Users\\devsh\\curiosity_exploration\\ir\\models\\ft_minilm"
+        "checkpoint": "ir/models/ft_minilm"
       }
     },
     "bge-small": {
@@ -1869,7 +1869,7 @@
         },
         "sweep_train_seconds": 445.1662668999634,
         "trained_on": "train_minus_dev",
-        "checkpoint": "C:\\Users\\devsh\\curiosity_exploration\\ir\\models\\_candidates\\bge-small\\e1_lr5e-05"
+        "checkpoint": "ir/models/_candidates/bge-small/e1_lr5e-05"
       },
       "final_train": {
         "trained_on": "full_train",
@@ -1882,7 +1882,7 @@
         "pairs": 919,
         "loss_first": 1.4770530462265015,
         "loss_last": 0.7273312568664551,
-        "checkpoint": "C:\\Users\\devsh\\curiosity_exploration\\ir\\models\\ft_bge-small"
+        "checkpoint": "ir/models/ft_bge-small"
       },
       "final": {
         "base_run_name": "dense_bge_small",
@@ -1903,7 +1903,7 @@
         },
         "trained_on": "full_train",
         "runs_saved": true,
-        "checkpoint": "C:\\Users\\devsh\\curiosity_exploration\\ir\\models\\ft_bge-small"
+        "checkpoint": "ir/models/ft_bge-small"
       }
     },
     "bge-base": {
@@ -2787,7 +2787,7 @@
         },
         "sweep_train_seconds": 181.9029082999914,
         "trained_on": "train_minus_dev",
-        "checkpoint": "C:\\Users\\devsh\\curiosity_exploration\\ir\\models\\_candidates\\bge-base\\e1_lr5e-05"
+        "checkpoint": "ir/models/_candidates/bge-base/e1_lr5e-05"
       },
       "final_train": {
         "trained_on": "full_train",
@@ -2800,7 +2800,7 @@
         "pairs": 919,
         "loss_first": 0.6805996894836426,
         "loss_last": 0.17149513959884644,
-        "checkpoint": "C:\\Users\\devsh\\curiosity_exploration\\ir\\models\\ft_bge-base"
+        "checkpoint": "ir/models/ft_bge-base"
       },
       "final": {
         "base_run_name": "dense_bge_base",
@@ -2821,7 +2821,7 @@
         },
         "trained_on": "full_train",
         "runs_saved": true,
-        "checkpoint": "C:\\Users\\devsh\\curiosity_exploration\\ir\\models\\ft_bge-base"
+        "checkpoint": "ir/models/ft_bge-base"
       }
     }
   },

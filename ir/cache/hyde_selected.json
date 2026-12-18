@@ -1,0 +1,1 @@
+{"minilm": {"alpha": 0.5, "model": "sentence-transformers/all-MiniLM-L6-v2", "train200_nDCG@10": 0.669448573877578}, "bge": {"alpha": 0.7, "model": "BAAI/bge-base-en-v1.5", "train200_nDCG@10": 0.7563977731081317}}

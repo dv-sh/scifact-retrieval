@@ -2,7 +2,13 @@ __pycache__/
 .env
 .env.*
 !.env.example
-ir/cache/
+ir/cache/*
+!ir/cache/hyde_selected.json
+!ir/cache/hyde_sweep.json
+!ir/cache/llm_rerank_selection.json
+!ir/cache/llm_spend.json
+!ir/cache/max_fusion_config.json
 ir/models/
 ir/finetune_cache/
 ir/rerank_cache/
+ir/.gpu.lock
