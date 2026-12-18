@@ -1,0 +1,8 @@
+__pycache__/
+.env
+.env.*
+!.env.example
+ir/cache/
+ir/models/
+ir/finetune_cache/
+ir/rerank_cache/
